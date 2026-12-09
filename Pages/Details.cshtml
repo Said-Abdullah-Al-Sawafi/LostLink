@@ -72,6 +72,10 @@
             </div>
         </div>
     }
+    else if (f.CanAcceptClaims() && User.Identity?.IsAuthenticated != true)
+    {
+        <a class="btn btn-lostlink" asp-page="/Login" asp-route-returnUrl="@Url.Page("/Details", new { kind = "found", id = f.Id })">Sign in to claim</a>
+    }
     else if (f.CanAcceptClaims())
     {
         <form method="post" asp-page="Details" asp-route-id="@f.Id" asp-route-kind="found"
@@ -95,6 +99,13 @@
                 <input asp-for="ClaimInput.AnswerGiven" class="form-control" />
                 <span asp-validation-for="ClaimInput.AnswerGiven" class="text-danger small"></span>
             </div>
+            @if (Model.LastLostReportId is int lastLostReportId)
+            {
+                <div class="form-check mb-3">
+                    <input asp-for="LinkLastLostReport" class="form-check-input" />
+                    <label asp-for="LinkLastLostReport" class="form-check-label">Link my last lost report (#@lastLostReportId)</label>
+                </div>
+            }
             <button class="btn btn-lostlink">Submit claim</button>
         </form>
     }

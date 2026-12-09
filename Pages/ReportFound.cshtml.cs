@@ -1,16 +1,18 @@
 using LostLink.Models;
+using LostLink.Data;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace LostLink.Pages;
 
-public class ReportFoundModel : PageModel
+[Authorize]
+public class ReportFoundModel(LostLinkStore store, ILogger<ReportFoundModel> logger) : PageModel
 {
-    private readonly ILogger<ReportFoundModel> _logger;
 
-    public ReportFoundModel(ILogger<ReportFoundModel> logger) => _logger = logger;
-
-    [BindProperty]
+    [BindProperty, BindRequired]
     public FoundItem Found { get; set; } = new();
 
     public void OnGet() => Found.DateFound = DateTime.Today;
@@ -29,7 +31,7 @@ public class ReportFoundModel : PageModel
             Description = description ?? ""
         };
 
-        var matches = Repository.LostItems
+        var matches = store.LostItems
             .Where(l => l.Status == ItemStatus.Active)
             .Select(l => MatchEngine.Score(l, draft))
             .Where(m => m.Level != MatchLevel.None)
@@ -48,18 +50,20 @@ public class ReportFoundModel : PageModel
 
     public IActionResult OnPost()
     {
+        if (Found.DateFound.Date > DateTime.Today)
+            ModelState.AddModelError("Found.DateFound", "Choose today or an earlier date.");
         if (!ModelState.IsValid) return Page();
 
         try
         {
-            Repository.AddFound(Found);
+            Found.Id = store.AddFound(Found, int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
             TempData["Success"] = $"Found report #{Found.Id} registered. " +
                 "If someone claims it, they must answer your secret question.";
             return RedirectToPage("Details", new { kind = "found", id = Found.Id });
         }
-        catch (Exception ex)
+        catch (Microsoft.Data.SqlClient.SqlException ex)
         {
-            _logger.LogError(ex, "Saving found item failed");
+            logger.LogError(ex, "Saving found item failed");
             ModelState.AddModelError("", "We could not save your report. " +
                 "Please check the values and try again.");
             return Page();

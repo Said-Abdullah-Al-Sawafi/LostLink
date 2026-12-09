@@ -10,7 +10,7 @@ public class LostItem
     [Display(Name = "Your name")]
     public string OwnerName { get; set; } = "";
 
-    [Required, EmailAddress]
+    [Required, EmailAddress, StringLength(100)]
     [Display(Name = "Contact email")]
     public string ContactEmail { get; set; } = "";
 
@@ -41,20 +41,6 @@ public class LostItem
     public ItemStatus Status { get; set; } = ItemStatus.Active;
     public DateTime ReportedAt { get; set; } = DateTime.Now;
 
-    public LostItem() { }                           // required for model binding
-
-    public LostItem(string owner, string email, ItemCategory category, string colour,
-                    string brand, string location, DateTime dateLost,
-                    string description, int? value = null)
-    {
-        OwnerName = owner;        ContactEmail = email;
-        Category = category;      Colour = colour;
-        Brand = brand;            Location = location;
-        DateLost = dateLost;      Description = description;
-        EstimatedValueOmr = value;
-    }
-
-    // ---- business logic lives with the data ----
     public int DaysSinceLost() => (DateTime.Today - DateLost).Days;
 
     public string Summary() =>

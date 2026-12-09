@@ -1,55 +1,42 @@
+using LostLink.Data;
 using LostLink.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Data.SqlClient;
 
 namespace LostLink.Pages;
 
-// Admin verification desk: expected answer vs given answer side by side,
-// word-overlap pre-check badge, approve/reject with named handlers.
-public class ClaimsModel : PageModel
+[Authorize(Roles = "Admin")]
+public class ClaimsModel(LostLinkStore store, ILogger<ClaimsModel> logger) : PageModel
 {
-    public List<Claim> Pending { get; private set; } = new();
-    public Dictionary<int, FoundItem> FoundByClaim { get; } = new();
+    public List<Claim> Pending { get; private set; } = [];
+    public Dictionary<int, FoundItem> FoundByClaim { get; } = [];
 
     public void OnGet()
     {
-        Pending = Repository.Claims.Where(c => c.Status == ClaimStatus.Pending)
-                    .OrderBy(c => c.SubmittedAt).ToList();
+        Pending = store.PendingClaims();
         foreach (var claim in Pending)
-            FoundByClaim[claim.Id] = Repository.GetFound(claim.FoundItemId)!;
+            FoundByClaim[claim.Id] = store.GetFound(claim.FoundItemId)!;
     }
 
-    public IActionResult OnPostApprove(int id)
-    {
-        var claim = Repository.Claims.FirstOrDefault(c => c.Id == id);
-        var found = claim is null ? null : Repository.GetFound(claim.FoundItemId);
-        if (claim is null || found is null) return NotFound();
+    public IActionResult OnPostApprove(int id) => Decide(id, true);
+    public IActionResult OnPostReject(int id) => Decide(id, false);
 
+    private IActionResult Decide(int id, bool approve)
+    {
         try
         {
-            claim.Status = ClaimStatus.Approved;
-            found.Status = ItemStatus.Matched;
-
-            if (claim.LostItemId is int lostId &&
-                Repository.GetLost(lostId) is { } lost)
-                lost.Status = ItemStatus.Matched;
-
-            TempData["Success"] = $"Claim #{id} approved. Contact details and the " +
-                "pickup point are now visible on the item page.";
+            if (!store.DecideClaim(id, approve))
+                TempData["Error"] = "This claim is no longer pending.";
+            else
+                TempData["Success"] = approve ? "Claim approved." : "Claim rejected.";
         }
-        catch (Exception)
+        catch (SqlException ex)
         {
+            logger.LogError(ex, "Claim decision failed for claim {ClaimId}", id);
             TempData["Error"] = "Could not update the claim. Please try again.";
         }
-        return RedirectToPage();
-    }
-
-    public IActionResult OnPostReject(int id)
-    {
-        var claim = Repository.Claims.FirstOrDefault(c => c.Id == id);
-        if (claim is null) return NotFound();
-        claim.Status = ClaimStatus.Rejected;    // admin may add a note via a small form
-        TempData["Success"] = $"Claim #{id} rejected.";
         return RedirectToPage();
     }
 }

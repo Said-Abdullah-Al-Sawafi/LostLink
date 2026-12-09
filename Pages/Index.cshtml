@@ -13,6 +13,11 @@
     </p>
 </div>
 
+@if (Model.LastLostReportId is int lastId)
+{
+    <p><a asp-page="/Details" asp-route-kind="lost" asp-route-id="@lastId">View your last lost report from this session</a></p>
+}
+
 <div class="row text-center g-3 mb-4">
     <div class="col-md-4">
         <div class="card shadow-sm h-100">
@@ -26,7 +31,7 @@
         <div class="card shadow-sm h-100">
             <div class="card-body">
                 <div class="display-6 fw-bold stat-count" data-count="@Model.FoundCount">@Model.FoundCount</div>
-                <div class="text-muted">items waiting to be claimed</div>
+                <div class="text-muted">items reported found</div>
             </div>
         </div>
     </div>
@@ -72,3 +77,5 @@
         </div>
     </div>
 </div>
+
+<p class="text-muted small mt-4">Home visits since the application started: @Model.HomeVisits</p>

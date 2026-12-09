@@ -15,7 +15,7 @@ public class Claim
     [Display(Name = "Your name")]
     public string ClaimantName { get; set; } = "";
 
-    [Required, EmailAddress]
+    [Required, EmailAddress, StringLength(100)]
     [Display(Name = "Contact email")]
     public string ClaimantEmail { get; set; } = "";
 
@@ -25,9 +25,6 @@ public class Claim
 
     public ClaimStatus Status { get; set; } = ClaimStatus.Pending;
     public DateTime SubmittedAt { get; set; } = DateTime.Now;
-
-    [StringLength(300)]
-    public string? AdminNote { get; set; }
 
     // word-overlap pre-check shown to the admin next to the expected answer
     public int AnswerOverlap(FoundItem found)

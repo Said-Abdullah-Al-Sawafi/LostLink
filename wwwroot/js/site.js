@@ -27,19 +27,16 @@ $(function () {
                 } else {
                     $.each(matches, function (i, m) {
                         var tone = m.level === "High" ? "success" : "warning";
-                        $box.append(
-                            "<div class='card mb-2 border-" + tone + "'>" +
-                              "<div class='card-body py-2'>" +
-                                "<strong>" + m.score + "/100 · " + m.level +
-                                  " potential</strong><br/>" +
-                                "<span class='small'>" + m.lostSummary + "</span>" +
-                                "<ul class='small mb-0 mt-1'>" +
-                                  $.map(m.reasons, function (r) {
-                                      return "<li>" + r + "</li>";
-                                  }).join("") +
-                                "</ul>" +
-                              "</div>" +
-                            "</div>");
+                        var $card = $("<div>").addClass("card mb-2 border-" + tone);
+                        var $body = $("<div>").addClass("card-body py-2").appendTo($card);
+                        $("<strong>").text(m.score + "/100 · " + m.level + " potential").appendTo($body);
+                        $("<br>").appendTo($body);
+                        $("<span>").addClass("small").text(m.lostSummary).appendTo($body);
+                        var $reasons = $("<ul>").addClass("small mb-0 mt-1").appendTo($body);
+                        $.each(m.reasons, function (_, reason) {
+                            $("<li>").text(reason).appendTo($reasons);
+                        });
+                        $box.append($card);
                     });
                 }
                 $box.fadeIn("fast");                 // 2) effects
@@ -51,19 +48,33 @@ $(function () {
     }
 
     // 3) Live filtering on Browse -------------------------------------------
-    $("#searchBox").on("keyup", function () {
-        var q = $(this).val().toLowerCase();
-        $("table.data-table tbody tr").filter(function () {
-            $(this).toggle($(this).text().toLowerCase().indexOf(q) !== -1);
-        });
-    });
-
-    $("#categoryFilter").on("change", function () {
-        var cat = $(this).val();
+    function filterReports() {
+        var query = ($("#searchBox").val() || "").toLowerCase();
+        var category = $("#categoryFilter").val();
         $("table.data-table tbody tr").each(function () {
-            $(this).toggle(!cat || $(this).data("category") === cat);
+            var $row = $(this);
+            $row.toggle((!category || $row.data("category") === category) &&
+                $row.text().toLowerCase().includes(query));
         });
-    });
+    }
+
+    var $category = $("#categoryFilter");
+    if ($category.length) {
+        var preference = document.cookie.split("; ").find(function (entry) {
+            return entry.startsWith("LostLink.Category=");
+        });
+        var savedCategory = preference ? preference.split("=")[1] : "";
+        if ($category.find("option").get().some(function (option) { return option.value === savedCategory; })) {
+            $category.val(savedCategory);
+        }
+        $("#searchBox").on("input", filterReports);
+        $category.on("change", function () {
+            document.cookie = "LostLink.Category=" + encodeURIComponent($category.val()) +
+                "; Path=/; Max-Age=2592000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+            filterReports();
+        });
+        filterReports();
+    }
 
     // 4) Character counter for the description fields -----------------------
     $("textarea[data-counter]").on("input", function () {

@@ -1,58 +1,70 @@
-# LostLink
+# LostLink · COMP4701 Phase 2
 
-A Smart Lost & Found Matching and Verification Platform — COMP4701 Web Application
-Development, Fall 2026 (Phase 1).
+LostLink helps campus users report missing and found items, compare likely matches, and verify claims before a handover. Phase 2 uses ASP.NET Core 8 Razor Pages, Bootstrap, jQuery and SQL Server with parameterized ADO.NET commands.
 
-LostLink replaces the campus notice board with structured, searchable reports: every
-lost/found report is captured as data (category, colour, brand, location, date,
-description), a transparent 0-100 scoring engine suggests likely matches with a written
-reason for every point, and a finder-set secret question plus an administrator
-verification workflow make the handover safe — contact details and the pickup point are
-revealed only after a claim is approved.
+## Run locally
 
-## Tech stack
+Requirements: a .NET 8-compatible SDK and runtime, SQL Server LocalDB and `sqlcmd`.
 
-- ASP.NET Core 8 (Razor Pages)
-- jQuery + AJAX (live match preview, live filtering, animated counters, confirm dialogs)
-- Bootstrap 5 with a custom LostLink theme (teal gradient navbar, pill buttons, branded tables)
-- In-memory collections of the three entity classes (`LostItem`, `FoundItem`, `Claim`),
-  seeded with demo data on startup
+From the project directory, run:
 
-## How to run
+~~~powershell
+sqllocaldb start MSSQLLocalDB
+sqlcmd -S '(localdb)\MSSQLLocalDB' -E -C -b -i Database/Setup.sql
+dotnet build LostLink.sln
+dotnet run --project LostLink.csproj --no-build
+~~~
 
-1. Clone this repository.
-2. Open `LostLink.sln` (or the `LostLink` folder) in **Visual Studio 2022** with the
-   ".NET 8.0" SDK — or run `dotnet run` from the `LostLink` folder.
-3. Press **F5** (or open the shown http URL). The app starts with seeded data: a blue
-   iPhone lost/found pair that scores 97/100 in the Match Centre.
+Open the URL printed by `dotnet run`. The setup script creates the `LostLinkPhase2` database, adds sample reports and a pending claim, and can be run again without overwriting existing rows. To use another SQL Server instance, run the setup against that instance and set `ConnectionStrings__LostLink` to its connection string.
 
-## Features (mapped to the Phase 1 rubric)
+### Demo accounts
 
-| # | Requirement | Where it lives |
-|---|-------------|----------------|
-| 6 | Enumeration | `Models/Enums.cs` — `ItemCategory` drives both form dropdowns, the Browse filter and the engine |
-| 7 | C# classes | `Models/LostItem.cs`, `FoundItem.cs`, `Claim.cs` (+ `TextHelpers.cs`) with constructors and business-logic methods |
-| 8 | Front-end framework | `wwwroot/js/site.js` — AJAX live preview (debounced), live filtering, character counter, expandable reasons, confirm dialog, row highlight, animated counters |
-| 9 | Razor pages | 7 pages: Home, ReportLost, ReportFound, Browse, Details, MatchCentre, Claims |
-| 10 | Business logic | `Models/MatchEngine.cs` (scored out of 100 with reasons) + claim approval flow in `Claims.cshtml.cs` |
-| 11 | Custom layout | `Pages/Shared/_Layout.cshtml` — navbar with live lost/found counter, TempData alerts, footer, `Styles`/`Scripts` sections |
-| 12 | Error handling | `try/catch` in every `OnPost`, `NotFound()` guards, styled `Error.cshtml`, `UseStatusCodePagesWithReExecute` in `Program.cs` |
-| 13 | Bootstrap styling | `wwwroot/css/site.css` — theme layer over untouched Bootstrap 5 |
-| 14 | Form validation | DataAnnotations on all 3 classes (Required, StringLength, Range, EmailAddress, DataType) + jQuery unobtrusive client-side validation |
+Register a member account from the sign-in page. To use the pre-seeded student and administrator accounts, set a password for each in PowerShell. Each password must be 10 to 128 characters.
 
-## Scoring engine
+~~~powershell
+foreach ($account in 'campus-admin', 'campus-student') {
+    try {
+        $env:LOSTLINK_DEMO_PASSWORD = Read-Host "Set local password for $account" -MaskInput
+        dotnet run --project LostLink.csproj --no-build -- --set-demo-password $account
+        if ($LASTEXITCODE) { throw "Could not set password for $account" }
+    }
+    finally { Remove-Item Env:LOSTLINK_DEMO_PASSWORD -ErrorAction SilentlyContinue }
+}
+~~~
 
-Every lost/found pair is scored out of 100: category 30, colour family 15, brand 15,
-location 15 (exact) / 8 (nearby), time window 10, shared description keywords 15.
-**75+ = High**, **50-74 = Medium**, lower stays hidden. Every awarded point comes with a
-human-readable reason shown in the UI.
+The seeded accounts are disabled for sign-in until a password is set. The application stores salted password hashes. The public registration page creates member accounts.
 
-## Verification flow
+## Phase 2 rubric
 
-1. Owner files a **lost** report; a finder registers a **found** item with a secret
-   question and sees live matches while typing.
-2. The owner answers the secret question on the found item's page to **claim** it.
-3. An administrator compares the expected vs given answer (with an automatic
-   word-overlap pre-check badge) and **approves** or **rejects**.
-4. Approval reveals both parties' contact details and the pickup point, and sets the
-   item statuses to Matched.
+| Requirement | Implementation |
+| --- | --- |
+| Query strings | Details links use `kind` and `id`. The live found-report preview passes the match fields in its AJAX query. |
+| TempData | Registration, sign-in, report creation and claim actions show feedback after redirects. |
+| Session State | The last lost report created during the session is available from the home page and can be linked to a claim. |
+| Cookies | The Browse category preference persists in a browser cookie. The sign-in form also offers a persistent authentication cookie. |
+| Application State | One shared home-visit counter counts requests across users until the application restarts. |
+| Cache State | Dashboard SQL counts are cached for 30 seconds and invalidated after writes. |
+| SQL Server tables | `Users`, `LostItems`, `FoundItems` and `Claims` contain primary keys, foreign keys, checks, defaults and demo rows. |
+| SQL view | Browse reads the combined lost and found report directory from `dbo.ReportDirectory`. |
+| SELECT and display | Home, Browse, Details, Match Centre, My Claims and the Claims desk read SQL Server records. The form and display types support Razor binding and matching. |
+| INSERT, UPDATE and DELETE | Submit reports and claims, approve or reject a claim as an administrator, or withdraw your own pending claim. Approval updates related statuses in one transaction. |
+| Validation and errors | Razor and jQuery validation, server-side date checks, database constraints, parameterized SQL and user-facing errors. |
+
+## Demonstration sequence
+
+1. Open Browse and Match Centre. Filter the directory, reload it to show the saved category, and expand the seeded match to show the scoring reasons.
+2. Sign in as a member, submit a lost report and follow its Details link. Return home to show the session link to the last lost report.
+3. Sign in as a second user, submit a found report and show the AJAX preview. As the member, submit a claim and check its status in My Claims. Withdraw a pending claim to show DELETE.
+4. Sign in as the administrator and approve or reject a pending claim at the Claims desk. For an approved claim, show the contact details while signed in as a participant.
+5. Show the SQL schema, sample data, joined claim relationships, the directory view, and the parameterized commands in `Data/LostLinkStore.cs`.
+
+## Team contribution and recording
+
+Said Alsawafi (140004) and Almutaz Alhadhrami (134812) worked jointly on the database design, Razor Pages integration, state management, claim workflows, testing and documentation. See [the Phase 2 project report](docs/LostLink_Phase2_Report.docx) for the contribution table.
+
+| Presenter | Recording segment |
+| --- | --- |
+| Said Alsawafi | SQL-backed directory, report creation, live preview, session state and category cookie |
+| Almutaz Alhadhrami | Claim submission and withdrawal, administrator review, restricted handover details and SQL implementation |
+
+Both members should take equal speaking time and commit their own contributions on GitHub. After recording, upload the source code and video to GitHub and Moodle.

@@ -10,7 +10,7 @@ public class FoundItem
     [Display(Name = "Finder name")]
     public string FinderName { get; set; } = "";
 
-    [Required, EmailAddress]
+    [Required, EmailAddress, StringLength(100)]
     [Display(Name = "Contact email")]
     public string ContactEmail { get; set; } = "";
 
@@ -47,21 +47,6 @@ public class FoundItem
 
     public ItemStatus Status { get; set; } = ItemStatus.Active;
     public DateTime ReportedAt { get; set; } = DateTime.Now;
-
-    public FoundItem() { }                          // required for model binding
-
-    public FoundItem(string finder, string email, ItemCategory category, string colour,
-                     string brand, string location, DateTime dateFound, string description,
-                     string secretQuestion, string secretAnswer, string pickupPoint)
-    {
-        FinderName = finder;        ContactEmail = email;
-        Category = category;        Colour = colour;
-        Brand = brand;              Location = location;
-        DateFound = dateFound;      Description = description;
-        SecretQuestion = secretQuestion;
-        SecretAnswer = secretAnswer;
-        PickupPoint = pickupPoint;
-    }
 
     public string Summary() =>
         $"{Colour} {Brand} {Category} found at {Location} on {DateFound:dd MMM}".Trim();
