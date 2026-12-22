@@ -1,0 +1,64 @@
+@model ItemPage<LostItem>
+@{
+    ViewData["Title"] = "Lost item";
+    var item = Model.Item;
+}
+
+<h1 class="h3 mb-3"><span class="badge bg-danger">Lost</span> @item.Summary</h1>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Category</dt>
+            <dd class="col-sm-9">@item.Category</dd>
+            <dt class="col-sm-3">Colour and brand</dt>
+            <dd class="col-sm-9">@item.Colour @item.Brand</dd>
+            <dt class="col-sm-3">Lost at</dt>
+            <dd class="col-sm-9">@item.Location, on @item.DateLost.ToString("dd MMM yyyy")</dd>
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9"><partial name="_StatusBadge" model="item.Status" /></dd>
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">@item.Description</dd>
+            @if (item.EstimatedValueOmr is int value)
+            {
+                <dt class="col-sm-3">Estimated value</dt>
+                <dd class="col-sm-9">@value OMR</dd>
+            }
+        </dl>
+    </div>
+</div>
+
+@if (item.IsOwner && item.Status == ItemStatus.Active)
+{
+    <div class="mb-4">
+        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary">Edit</a>
+        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger">Delete</a>
+    </div>
+}
+
+@if (item.Status != ItemStatus.Active)
+{
+    <div class="alert alert-info">This report has been matched to a found item.</div>
+}
+else if (Model.Matches.Count == 0)
+{
+    <div class="alert alert-info">Nothing matches this report yet. Every new found item is scored against it.</div>
+}
+else
+{
+    <h2 class="h5">Possible finds</h2>
+    <p class="text-muted small">Open a found item to claim it.</p>
+    @foreach (var match in Model.Matches)
+    {
+        <div class="card mb-2 border-@(match.Level == "High" ? "success" : "warning")">
+            <div class="card-body py-2 d-flex justify-content-between align-items-center gap-2">
+                <div>
+                    <div>@match.Summary</div>
+                    <partial name="_MatchReasons" model="match" />
+                </div>
+                <a asp-controller="FoundItems" asp-action="Details" asp-route-id="@match.ReportId"
+                   class="btn btn-sm btn-lostlink flex-shrink-0">Open</a>
+            </div>
+        </div>
+    }
+}

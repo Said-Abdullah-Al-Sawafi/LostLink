@@ -1,0 +1,41 @@
+@model ReportListPage<FoundItem>
+@{ ViewData["Title"] = "Found items"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Found items</h1>
+    <a asp-action="Create" class="btn btn-lostlink">Report a found item</a>
+</div>
+
+<partial name="_ReportSearch" model="Model.Search" />
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-info">No found reports match this search.</div>
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table table-hover table-lostlink align-middle">
+        <thead><tr><th>Report</th><th>Location</th><th>Date found</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@item.Id">@item.Colour @item.Brand @item.Category</a>
+                        <div class="small text-muted">@item.Description</div></td>
+                    <td>@item.Location</td>
+                    <td class="text-nowrap">@item.DateFound.ToString("dd MMM yyyy")</td>
+                    <td><partial name="_StatusBadge" model="item.Status" /></td>
+                    <td class="text-end text-nowrap">
+                        @if (item.Status == ItemStatus.Active && (User.IsAdmin() || item.UserId == User.FindUserId()))
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}

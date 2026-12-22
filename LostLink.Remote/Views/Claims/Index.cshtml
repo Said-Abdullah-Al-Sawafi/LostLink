@@ -1,0 +1,36 @@
+@model ClaimsPage
+@{ ViewData["Title"] = "My claims"; }
+
+<h1 class="h3 mb-3">My claims</h1>
+<partial name="_ClaimSearch" />
+
+@if (Model.Claims.Count == 0)
+{
+    <div class="alert alert-info">No claims to show. Open a found item to claim it.</div>
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table table-hover table-lostlink align-middle">
+        <thead><tr><th>Found item</th><th>Your answer</th><th>Submitted</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+            @foreach (var claim in Model.Claims)
+            {
+                <tr>
+                    <td><a asp-controller="FoundItems" asp-action="Details" asp-route-id="@claim.FoundItemId">@claim.FoundItemSummary</a></td>
+                    <td>@claim.AnswerGiven</td>
+                    <td class="text-nowrap">@claim.SubmittedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                    <td><partial name="_ClaimBadge" model="claim.Status" /></td>
+                    <td class="text-end text-nowrap">
+                        @if (claim.Status == ClaimStatus.Pending)
+                        {
+                            <a asp-action="Edit" asp-route-id="@claim.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@claim.Id" class="btn btn-sm btn-outline-danger">Withdraw</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}

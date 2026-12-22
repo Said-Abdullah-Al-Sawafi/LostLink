@@ -82,6 +82,29 @@ BEGIN
 END;
 COMMIT;
 GO
+-- Phase 3 sample data: a second member and more reports. Added once, also to an existing Phase 2 database.
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Username = N'campus-finder')
+   AND EXISTS (SELECT 1 FROM dbo.Users WHERE Username = N'campus-student')
+BEGIN
+    INSERT dbo.Users (Username, PasswordHash, Email, Phone)
+    VALUES (N'campus-finder', N'', N'finder@lostlink.example', N'+96824000003');
+    DECLARE @finder int = SCOPE_IDENTITY();
+    DECLARE @member int = (SELECT Id FROM dbo.Users WHERE Username = N'campus-student');
+    INSERT dbo.LostItems (UserId, OwnerName, ContactEmail, Category, Colour, Brand, Location, DateLost, Description, EstimatedValueOmr)
+    VALUES (@member,N'Salim Al-Balushi',N'student@lostlink.example',3,N'Black',N'Adidas',N'Sports Complex','20261130',
+            N'Backpack with a laptop sleeve and a blue water bottle in the side pocket',25),
+           (@finder,N'Maryam Al-Harthi',N'finder@lostlink.example',6,N'Silver',N'Casio',N'Engineering Block','20261207',
+            N'Wrist watch with a metal strap, scratched near the clasp',30);
+    INSERT dbo.FoundItems (UserId, FinderName, ContactEmail, Category, Colour, Brand, Location, DateFound, Description, SecretQuestion, SecretAnswer, PickupPoint)
+    VALUES (@finder,N'Maryam Al-Harthi',N'finder@lostlink.example',3,N'Black',N'Adidas',N'Sports Complex','20261201',
+            N'Backpack left on the bleachers, has a laptop sleeve inside',N'What is in the side pocket?',N'blue water bottle',N'Sports Complex reception'),
+           (@finder,N'Maryam Al-Harthi',N'finder@lostlink.example',5,N'Green',NULL,N'Main Library','20261210',
+            N'Folder with printed lecture notes and a timetable',N'Which course is written on the cover?',N'Statistics',N'Main Library front desk');
+END;
+COMMIT;
+GO
 CREATE OR ALTER VIEW dbo.ReportDirectory
 AS
     SELECT Id, CAST(1 AS bit) AS IsLost, Category, Colour, Brand, Location, DateLost AS ItemDate, Status

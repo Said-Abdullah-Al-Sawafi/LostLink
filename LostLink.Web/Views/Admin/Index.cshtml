@@ -1,0 +1,51 @@
+@model ClaimsPage
+@{ ViewData["Title"] = "Claims desk"; }
+
+<h1 class="h3 mb-1">Claims desk</h1>
+<p class="text-muted">
+    Compare the expected answer with the one given. The overlap is a word-by-word
+    pre-check, the decision is yours.
+</p>
+<partial name="_ClaimSearch" />
+
+@if (Model.Claims.Count == 0)
+{
+    <div class="alert alert-info">No claims match this search.</div>
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table table-hover table-lostlink align-middle">
+        <thead>
+            <tr><th>Claimed item</th><th>Claimant</th><th>Expected answer</th><th>Answer given</th><th>Overlap</th><th>Status</th><th class="text-end">Decision</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var claim in Model.Claims)
+            {
+                var found = claim.FoundItem!;
+                var overlap = claim.AnswerOverlap(found);
+                <tr>
+                    <td>
+                        <a asp-controller="FoundItems" asp-action="Details" asp-route-id="@found.Id">@found.Summary()</a>
+                        <div class="small text-muted">@found.SecretQuestion</div>
+                    </td>
+                    <td>@claim.ClaimantName<div class="small text-muted">@claim.ClaimantEmail</div></td>
+                    <td>@found.SecretAnswer</td>
+                    <td>@claim.AnswerGiven</td>
+                    <td><span class="badge @(overlap >= 60 ? "badge-high" : overlap >= 30 ? "badge-medium" : "bg-danger")">@overlap%</span></td>
+                    <td><partial name="_ClaimBadge" model="claim.Status" /></td>
+                    <td class="text-end text-nowrap">
+                        @if (claim.Status == ClaimStatus.Pending)
+                        {
+                            <form method="post" asp-action="Decide" asp-route-id="@claim.Id">
+                                <button name="approve" value="true" class="btn btn-success btn-sm">Approve</button>
+                                <button name="approve" value="false" class="btn btn-outline-danger btn-sm">Reject</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}

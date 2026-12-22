@@ -1,0 +1,9 @@
+@model MatchResult
+<strong>@Model.Score/100</strong>
+<span class="badge ms-1 @(Model.Level == MatchLevel.High ? "badge-high" : "badge-medium")">@Model.Level</span>
+<ul class="small text-muted mb-0 mt-1">
+    @foreach (var reason in Model.Reasons)
+    {
+        <li>@reason</li>
+    }
+</ul>

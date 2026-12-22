@@ -1,0 +1,14 @@
+@model LostItemForm
+@{ ViewData["Title"] = "Report a lost item"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <h1 class="h3 mb-3"><span class="badge bg-danger">Lost</span> I lost something</h1>
+        <form method="post" asp-action="Create">
+            <partial name="_Form" />
+            <button class="btn btn-lostlink">File lost report</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

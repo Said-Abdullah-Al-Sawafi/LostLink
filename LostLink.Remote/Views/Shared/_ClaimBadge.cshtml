@@ -1,0 +1,2 @@
+@model ClaimStatus
+<span class="badge @(Model switch { ClaimStatus.Approved => "badge-high", ClaimStatus.Rejected => "bg-danger", _ => "badge-medium" })">@Model</span>

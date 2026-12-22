@@ -1,0 +1,50 @@
+@model BrowsePage
+@{ ViewData["Title"] = "Browse reports"; }
+
+<h1 class="h3 mb-1">All reports</h1>
+<p class="text-muted">Lost and found reports together. The category you choose is remembered for your next visit.</p>
+
+<form method="get" class="row g-2 mb-3" role="search">
+    <div class="col-md-5">
+        <input name="q" value="@Model.Q" maxlength="100" class="form-control" aria-label="Search text"
+               placeholder="Location, colour or brand" />
+    </div>
+    <div class="col-md-2">
+        <select asp-for="Kind" name="kind" class="form-select" aria-label="Kind">
+            <option value="">Lost and found</option>
+            <option value="lost">Lost</option>
+            <option value="found">Found</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select asp-for="Category" name="category" asp-items="Html.GetEnumSelectList<ItemCategory>()" class="form-select" aria-label="Category">
+            <option value="">All categories</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-lostlink">Search</button></div>
+</form>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="alert alert-info">No reports match this search.</div>
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table table-hover table-lostlink align-middle">
+        <thead><tr><th>Kind</th><th>Report</th><th>Location</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <td><span class="badge @(row.IsLost ? "bg-danger" : "bg-lostlink")">@(row.IsLost ? "Lost" : "Found")</span></td>
+                    <td><a asp-controller="@(row.IsLost ? "LostItems" : "FoundItems")" asp-action="Details" asp-route-id="@row.Id">@row.Summary</a></td>
+                    <td>@row.Location</td>
+                    <td>@row.ItemDate.ToString("dd MMM yyyy")</td>
+                    <td><partial name="_StatusBadge" model="row.Status" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}

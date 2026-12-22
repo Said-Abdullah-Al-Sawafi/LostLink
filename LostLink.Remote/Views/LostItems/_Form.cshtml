@@ -1,0 +1,66 @@
+@model LostItemForm
+@* Fields shared by Create and Edit *@
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="OwnerName" class="form-label"></label>
+        <input asp-for="OwnerName" class="form-control" />
+        <span asp-validation-for="OwnerName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ContactEmail" class="form-label"></label>
+        <input asp-for="ContactEmail" class="form-control"
+               placeholder="you@university.edu.om" />
+        <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category"
+                asp-items="Html.GetEnumSelectList<ItemCategory>()"
+                class="form-select"><option value="">Choose a category</option></select>
+            <span asp-validation-for="Category" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Colour" class="form-label"></label>
+        <input asp-for="Colour" class="form-control" />
+        <span asp-validation-for="Colour" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Brand" class="form-label"></label>
+        <input asp-for="Brand" class="form-control" placeholder="optional" />
+            <span asp-validation-for="Brand" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Location" class="form-label"></label>
+        <input asp-for="Location" class="form-control"
+               placeholder="e.g. Main Library, 2nd floor" />
+        <span asp-validation-for="Location" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="DateLost" class="form-label"></label>
+        <input asp-for="DateLost" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+        <span asp-validation-for="DateLost" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="EstimatedValueOmr" class="form-label"></label>
+        <input asp-for="EstimatedValueOmr" class="form-control" />
+        <span asp-validation-for="EstimatedValueOmr" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"
+              data-counter="#descCounter"></textarea>
+    <div class="d-flex justify-content-between">
+        <span asp-validation-for="Description" class="text-danger small"></span>
+        <small id="descCounter" class="text-muted"></small>
+    </div>
+</div>

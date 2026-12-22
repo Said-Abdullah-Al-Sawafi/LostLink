@@ -1,0 +1,44 @@
+@model UsersPage
+@{ ViewData["Title"] = "Users"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Users</h1>
+    <a asp-action="CreateUser" class="btn btn-lostlink">Add a user</a>
+</div>
+
+<form method="get" class="row g-2 mb-3" role="search">
+    <div class="col-md-5">
+        <input name="q" value="@Model.Q" maxlength="100" class="form-control" aria-label="Search text" placeholder="Username, email or phone" />
+    </div>
+    <div class="col-md-2"><button class="btn btn-lostlink">Search</button></div>
+</form>
+
+@if (Model.Users.Count == 0)
+{
+    <div class="alert alert-info">No users match this search.</div>
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table table-hover table-lostlink align-middle">
+        <thead><tr><th>Username</th><th>Email</th><th>Phone</th><th>Role</th><th>Reports</th><th>Claims</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+            @foreach (var user in Model.Users)
+            {
+                <tr>
+                    <td>@user.Username</td>
+                    <td>@user.Email</td>
+                    <td>@user.Phone</td>
+                    <td>@(user.IsAdmin ? "Administrator" : "Member")</td>
+                    <td>@user.Reports</td>
+                    <td>@user.Claims</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="EditUser" asp-route-id="@user.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a asp-action="DeleteUser" asp-route-id="@user.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}

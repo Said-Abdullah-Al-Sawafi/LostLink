@@ -1,0 +1,93 @@
+@inject LostLinkApi Api
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LostLink Remote</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+<header>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-lostlink">
+        <div class="container">
+            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">LostLink Remote</a>
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#mainMenu"
+                    aria-controls="mainMenu" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainMenu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" asp-controller="LostItems" asp-action="Index">Lost items</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="FoundItems" asp-action="Index">Found items</a></li>
+                    @if (Api.SignedIn)
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Claims" asp-action="Index">My claims</a></li>
+                    }
+                </ul>
+                @if (Api.SignedIn)
+                {
+                    <form method="post" asp-controller="Account" asp-action="Logout" class="d-flex align-items-center gap-2">
+                        <span class="navbar-text text-white">@Api.Username</span>
+                        <button class="btn btn-sm btn-outline-light">Sign out</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-sm btn-outline-light" asp-controller="Account" asp-action="Login">Sign in</a>
+                }
+            </div>
+        </div>
+    </nav>
+</header>
+
+<div class="container py-4">
+    @if (TempData["Success"] is string ok)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @ok
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] is string err)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @err
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @RenderBody()
+
+    @{ var calls = Api.TakeCalls(); }
+    @if (calls.Count > 0)
+    {
+        <section class="mt-5 small" aria-label="Requests sent to the Web API">
+            <h2 class="h6 text-muted">Requests sent to the Web API for this page</h2>
+            <ul class="list-unstyled font-monospace mb-0">
+                @foreach (var call in calls)
+                {
+                    <li>
+                        <strong>@call.Method</strong> @call.Url
+                        <span class="badge @(call.StatusCode is >= 200 and < 300 ? "badge-high" : "bg-danger")">@(call.StatusCode?.ToString() ?? "No answer") @call.Reason</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+<footer class="border-top footer text-muted small">
+    <div class="container py-3">
+        COMP4701 · LostLink Remote, a client of the LostLink Web API · Fall 2026
+    </div>
+</footer>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

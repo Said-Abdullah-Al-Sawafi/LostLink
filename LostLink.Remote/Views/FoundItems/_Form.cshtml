@@ -1,0 +1,84 @@
+@model FoundItemForm
+@* Fields shared by Create and Edit *@
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="FinderName" class="form-label"></label>
+        <input asp-for="FinderName" class="form-control" />
+        <span asp-validation-for="FinderName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ContactEmail" class="form-label"></label>
+        <input asp-for="ContactEmail" class="form-control"
+               placeholder="you@university.edu.om" />
+        <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category"
+                asp-items="Html.GetEnumSelectList<ItemCategory>()"
+                class="form-select"><option value="">Choose a category</option></select>
+            <span asp-validation-for="Category" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Colour" class="form-label"></label>
+        <input asp-for="Colour" class="form-control" />
+        <span asp-validation-for="Colour" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Brand" class="form-label"></label>
+        <input asp-for="Brand" class="form-control" placeholder="optional" />
+            <span asp-validation-for="Brand" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-7 mb-3">
+        <label asp-for="Location" class="form-label"></label>
+        <input asp-for="Location" class="form-control"
+               placeholder="e.g. Main Library, front desk" />
+        <span asp-validation-for="Location" class="text-danger small"></span>
+    </div>
+    <div class="col-md-5 mb-3">
+        <label asp-for="DateFound" class="form-label"></label>
+        <input asp-for="DateFound" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+        <span asp-validation-for="DateFound" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"
+              data-counter="#descCounter"></textarea>
+    <div class="d-flex justify-content-between">
+        <span asp-validation-for="Description" class="text-danger small"></span>
+        <small id="descCounter" class="text-muted"></small>
+    </div>
+</div>
+
+<h2 class="h6 mt-4 text-uppercase text-muted">Verification</h2>
+<p class="text-muted small">
+    Only the real owner can answer this. It is checked before anyone
+    gets the contact details.
+</p>
+<div class="mb-3">
+    <label asp-for="SecretQuestion" class="form-label"></label>
+    <input asp-for="SecretQuestion" class="form-control"
+           placeholder="e.g. What is the lock-screen wallpaper?" />
+    <span asp-validation-for="SecretQuestion" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="SecretAnswer" class="form-label"></label>
+    <input asp-for="SecretAnswer" class="form-control" />
+    <span asp-validation-for="SecretAnswer" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="PickupPoint" class="form-label"></label>
+    <input asp-for="PickupPoint" class="form-control"
+           placeholder="e.g. Security Office, Building 12, 8am-3pm" />
+            <span asp-validation-for="PickupPoint" class="text-danger small"></span>
+</div>

@@ -1,0 +1,13 @@
+@model Claim
+@{ ViewData["Title"] = "Withdraw claim"; }
+
+<h1 class="h3 mb-3">Withdraw this claim?</h1>
+<div class="card card-body mb-3">
+    <strong>@Model.FoundItemSummary</strong>
+    <span>Your answer: @Model.AnswerGiven</span>
+</div>
+<p>The claim is deleted. You can claim the item again while it is still active.</p>
+<form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+    <button class="btn btn-danger">Withdraw claim</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
