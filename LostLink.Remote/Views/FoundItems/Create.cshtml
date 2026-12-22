@@ -1,0 +1,14 @@
+@model FoundItemForm
+@{ ViewData["Title"] = "Report a found item"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <h1 class="h3 mb-3"><span class="badge bg-lostlink">Found</span> I found something</h1>
+        <form method="post" asp-action="Create">
+            <partial name="_Form" />
+            <button class="btn btn-lostlink">Register found item</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

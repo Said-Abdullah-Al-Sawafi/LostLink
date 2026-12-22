@@ -1,0 +1,31 @@
+@model ClaimForm
+@* Fields shared by Create and Edit *@
+@{ FoundItem found = ViewBag.FoundItem; }
+<div class="card card-body bg-light mb-3">
+    <span>@found.Summary</span>
+    <strong>@found.SecretQuestion</strong>
+</div>
+<input type="hidden" asp-for="FoundItemId" />
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="AnswerGiven" class="form-label"></label>
+    <input asp-for="AnswerGiven" class="form-control" />
+    <span asp-validation-for="AnswerGiven" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ClaimantName" class="form-label"></label>
+    <input asp-for="ClaimantName" class="form-control" />
+    <span asp-validation-for="ClaimantName" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ClaimantEmail" class="form-label"></label>
+    <input asp-for="ClaimantEmail" class="form-control" />
+    <span asp-validation-for="ClaimantEmail" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="LostItemId" class="form-label"></label>
+    <select asp-for="LostItemId" asp-items="ViewBag.LostReports" class="form-select">
+        <option value="">None</option>
+    </select>
+    <span asp-validation-for="LostItemId" class="text-danger small"></span>
+</div>

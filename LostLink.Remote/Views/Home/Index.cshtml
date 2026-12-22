@@ -1,0 +1,16 @@
+@{ ViewData["Title"] = "Home"; }
+
+<div class="p-5 mb-4 rounded-3 bg-lostlink text-white">
+    <h1 class="display-5 fw-bold">LostLink Remote</h1>
+    <p class="lead mb-0">
+        Search, report and claim lost property from a separate web application.
+        It has no database of its own: every action is a request to the LostLink Web API.
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><a asp-controller="LostItems" asp-action="Index" class="btn btn-lostlink w-100">Search lost items</a></div>
+    <div class="col-md-4"><a asp-controller="FoundItems" asp-action="Index" class="btn btn-lostlink w-100">Search found items</a></div>
+    <div class="col-md-4"><a asp-controller="Claims" asp-action="Index" class="btn btn-lostlink w-100">My claims</a></div>
+</div>
+<p class="text-muted">Web API address: <code>@ViewBag.BaseUrl</code></p>

@@ -1,0 +1,13 @@
+@model ClaimsPage
+<form method="get" class="row g-2 mb-3" role="search">
+    <div class="col-md-5">
+        <input name="q" value="@Model.Q" maxlength="100" class="form-control" aria-label="Search text"
+               placeholder="Claimant, or the item's colour, brand or location" />
+    </div>
+    <div class="col-md-3">
+        <select asp-for="Status" name="status" asp-items="Html.GetEnumSelectList<ClaimStatus>()" class="form-select" aria-label="Status">
+            <option value="">Any status</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-lostlink">Search</button></div>
+</form>
