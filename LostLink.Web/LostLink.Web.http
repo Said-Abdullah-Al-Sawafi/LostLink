@@ -1,0 +1,51 @@
+# Open in Visual Studio while LostLink.Web runs. Send the login request first,
+# then paste its accessToken below.
+@host = https://localhost:7165
+@token = paste-access-token-here
+
+### Search lost items (no sign-in needed)
+GET {{host}}/api/lostitems?q=library&status=Active
+
+### Sign in
+POST {{host}}/api/account/login
+Content-Type: application/json
+
+{ "username": "campus-student", "password": "your-demo-password" }
+
+### Add a lost item: 201 Created
+POST {{host}}/api/lostitems
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ownerName": "Salim Al-Balushi",
+  "contactEmail": "student@lostlink.example",
+  "category": "Keys",
+  "colour": "Gold",
+  "location": "Cafeteria",
+  "dateLost": "2026-12-01",
+  "description": "Two keys on a gold ring"
+}
+
+### Update it (use the id returned above): 204 No Content
+PUT {{host}}/api/lostitems/5
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ownerName": "Salim Al-Balushi",
+  "contactEmail": "student@lostlink.example",
+  "category": "Keys",
+  "colour": "Gold",
+  "location": "Main Library",
+  "dateLost": "2026-12-01",
+  "description": "Two keys on a gold ring"
+}
+
+### Delete it: 204 No Content
+DELETE {{host}}/api/lostitems/5
+Authorization: Bearer {{token}}
+
+### My claims
+GET {{host}}/api/claims?status=Pending
+Authorization: Bearer {{token}}
