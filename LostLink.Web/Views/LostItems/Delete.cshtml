@@ -1,0 +1,13 @@
+@model LostItem
+@{ ViewData["Title"] = "Delete lost report"; }
+
+<h1 class="h3 mb-3">Delete this lost report?</h1>
+<div class="card card-body mb-3">
+    <strong>@Model.Summary()</strong>
+    <span>@Model.Description</span>
+</div>
+<p>This cannot be undone.</p>
+<form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+    <button class="btn btn-danger">Delete report</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Cancel</a>
+</form>

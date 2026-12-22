@@ -1,0 +1,75 @@
+@model FoundItemPage
+@{
+    ViewData["Title"] = "Found item";
+    var item = Model.Item;
+}
+
+<h1 class="h3 mb-3"><span class="badge bg-lostlink">Found</span> @item.Summary()</h1>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Category</dt>
+            <dd class="col-sm-9">@item.Category</dd>
+            <dt class="col-sm-3">Colour and brand</dt>
+            <dd class="col-sm-9">@item.Colour @item.Brand</dd>
+            <dt class="col-sm-3">Found at</dt>
+            <dd class="col-sm-9">@item.Location, on @item.DateFound.ToString("dd MMM yyyy")</dd>
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9"><partial name="_StatusBadge" model="item.Status" /></dd>
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">@item.Description</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="mb-4">
+    @if (item.Status == ItemStatus.Active && !Model.IsOwner)
+    {
+        <a asp-controller="Claims" asp-action="Create" asp-route-foundItemId="@item.Id" class="btn btn-lostlink">This is mine</a>
+    }
+    @if (item.Status == ItemStatus.Active && Model.CanManage)
+    {
+        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary">Edit</a>
+        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger">Delete</a>
+    }
+</div>
+
+@if (Model.ApprovedClaim is { } claim)
+{
+    <div class="card border-success mb-4">
+        <div class="card-header bg-success text-white fw-bold">Handover approved</div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Owner (claimant)</dt>
+                <dd class="col-sm-9">@claim.ClaimantName, @claim.ClaimantEmail</dd>
+                <dt class="col-sm-3">Finder</dt>
+                <dd class="col-sm-9">@item.FinderName, @item.ContactEmail</dd>
+                <dt class="col-sm-3">Pickup point</dt>
+                <dd class="col-sm-9">@(item.PickupPoint.Length == 0 ? "Agree on one by email" : item.PickupPoint)</dd>
+            </dl>
+        </div>
+    </div>
+}
+else if (item.Status != ItemStatus.Active)
+{
+    <div class="alert alert-info">This item is no longer accepting claims.</div>
+}
+
+@if (Model.Matches.Count > 0)
+{
+    <h2 class="h5">Possible owners</h2>
+    @foreach (var match in Model.Matches)
+    {
+        <div class="card mb-2 border-@(match.Level == MatchLevel.High ? "success" : "warning")">
+            <div class="card-body py-2 d-flex justify-content-between align-items-center gap-2">
+                <div>
+                    <div>@match.Lost.Summary()</div>
+                    <partial name="_MatchReasons" model="match" />
+                </div>
+                <a asp-controller="LostItems" asp-action="Details" asp-route-id="@match.Lost.Id"
+                   class="btn btn-sm btn-lostlink flex-shrink-0">Open</a>
+            </div>
+        </div>
+    }
+}

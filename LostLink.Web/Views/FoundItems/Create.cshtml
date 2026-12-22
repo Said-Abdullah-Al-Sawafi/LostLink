@@ -1,0 +1,26 @@
+@model FoundItemForm
+@{ ViewData["Title"] = "Report a found item"; }
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h1 class="h3 mb-3"><span class="badge bg-lostlink">Found</span> I found something</h1>
+        <form method="post" asp-action="Create" data-preview-url="@Url.Action("Preview")">
+            <partial name="_Form" />
+            <button class="btn btn-lostlink">Register found item</button>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm position-sticky" style="top: 1rem;">
+            <div class="card-header bg-lostlink text-white fw-bold">Live match preview</div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    As you fill the form, LostLink compares it with every lost report
+                    and shows the strongest matches here.
+                </p>
+                <div id="matchPreview"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-1 fw-bold" style="color:#0F766E">@ViewBag.Code</h1>
+    <p class="lead">@ViewBag.Message</p>
+    <a class="btn btn-lostlink" asp-controller="Home" asp-action="Index">Back to home</a>
+</div>
